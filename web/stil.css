@@ -1,0 +1,41 @@
+:root {
+  --zemin: #020617; --kart: #0f172a; --cizgi: #1e293b; --metin: #faf7f2; --soluk: #94a3b8;
+  --vurgu: #f97316; --ipucu: #fbbf24; --iyi: #34d399; --kotu: #fb7185; --yardim: #38bdf8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; background: var(--zemin); color: var(--metin);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 440px; min-height: 100vh; margin: 0 auto; padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 14px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 21px; line-height: 1.3; }
+h2 { font-size: 18px; line-height: 1.35; }
+small, .soluk { color: var(--soluk); font-size: 13px; }
+button {
+  font: inherit; color: inherit; text-align: left; width: 100%; padding: 14px; border-radius: 12px;
+  border: 1px solid var(--cizgi); background: var(--kart); cursor: pointer;
+}
+button:hover { border-color: var(--vurgu); }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--yardim); outline-offset: 2px; }
+button[aria-pressed="true"] { border-color: var(--vurgu); box-shadow: inset 0 0 0 1px var(--vurgu); }
+button b { display: block; }
+.ana { background: var(--vurgu); border-color: var(--vurgu); color: #1c0a00; font-weight: 700; text-align: center; }
+.ikincil { text-align: center; color: var(--soluk); }
+.alt { margin-top: auto; display: grid; gap: 10px; }
+.kart { padding: 14px; border-radius: 12px; border: 1px solid var(--cizgi); background: var(--kart); display: grid; gap: 6px; }
+.alarm { border-color: var(--kotu); }
+.ipucu { border-color: var(--ipucu); }
+.ipucu b { color: var(--ipucu); }
+.yardim { border-color: var(--yardim); }
+.yardim b { color: var(--yardim); }
+.ust { display: flex; justify-content: space-between; gap: 12px; color: var(--soluk); font-size: 13px; }
+.model { font-size: 12px; color: var(--soluk); font-variant-numeric: tabular-nums; }
+.cubuk { height: 8px; border-radius: 4px; background: var(--cizgi); overflow: hidden; }
+.cubuk i { display: block; height: 100%; background: var(--vurgu); }
+.iyi { color: var(--iyi); }
+.kotu { color: var(--kotu); }
+label.onay { display: flex; gap: 10px; align-items: flex-start; }
+label.onay input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+textarea { width: 100%; min-height: 120px; background: var(--zemin); color: var(--soluk); border: 1px solid var(--cizgi); border-radius: 8px; font: 11px/1.4 ui-monospace, Consolas, monospace; }
+.parite { font: 16px/1.6 ui-monospace, Consolas, monospace; }

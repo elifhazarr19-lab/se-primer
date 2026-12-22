@@ -1,109 +1,70 @@
-"""Sentetik oturum üreticisi (kural tabanlı + gürültü). Tohum: 13.
+"""Sentetik oturum üreticisi. Tohum 13. Kuralın açıklaması: README.md, "Sentetik veri".
 
-Kullanım (proje kökünden):
-    .venv\\Scripts\\python scripts\\uret_sentetik.py --oturum 40
-
-Çıktı: data/oturumlar.csv. Yalnızca sentetik satır üretir (kaynak = sentetik).
-Dosyada gerçek oturum (kaynak = gercek) varsa üzerine yazmaz; gerçek veriyi korur.
-
-Kuralın tamamı aşağıda. Gizli beceri (0 acemi, 1 usta) veride yer almaz; model onu
-doğrudan göremez, yalnızca girdilerden dolaylı olarak tahmin eder.
+Kullanım: python scripts/uret_sentetik.py [--oturum 600]
+data/oturumlar.csv içindeki sentetik satırları yeniden üretir, gerçek satırlara dokunmaz.
 """
 
 import argparse
 import csv
-import math
 import random
 import sys
 from pathlib import Path
 
-for akis in (sys.stdout, sys.stderr):  # Windows konsolunda (cp1254) ✓ ve ✗ karakterleri için
+for akis in (sys.stdout, sys.stderr):  # Windows konsolu (cp1254) için
     if hasattr(akis, "reconfigure"):
         akis.reconfigure(encoding="utf-8")
 
 SEED = 13
-KOK = Path(__file__).resolve().parent.parent
-CIKTI = KOK / "data" / "oturumlar.csv"
+CIKTI = Path(__file__).resolve().parent.parent / "data" / "oturumlar.csv"
 SUTUNLAR = [
-    "oturum", "sahne_no", "seviye", "karar_suresi_sn", "onceki_yanlis_sayisi",
-    "ipucu_sayisi", "ilk_tiklama_sn", "onceki_ipucu_gerekti", "ipucu_gerekti", "kaynak",
+    "oturum", "sahne_no", "seviye", "onceki_sure_sn", "onceki_yanlis_sayisi", "ipucu_sayisi",
+    "geri_al_sayisi", "giris_degisim", "karar_suresi_sn", "secim", "ipucu_gerekti", "kaynak",
 ]
 
 
-def sigmoid(z):
-    return 1.0 / (1.0 + math.exp(-z))
+def sure(rng, ortalama, sapma):
+    return round(min(120.0, max(1.0, rng.gauss(ortalama, sapma))), 1)
 
 
 def oturum_uret(rng, kimlik):
-    beceri = rng.random()                      # gizli: 0 acemi, 1 usta
-    seviye = 1 if rng.random() < 0.4 else 0   # 0 Yeni başladım, 1 Deneyimliyim
-    yanlis = 0          # önceki B seçimi sayısı
-    ipucu = 0           # önceki "Emin değil misin?" açılış sayısı
-    onceki_etiket = 0   # ilk karar için 0
-    satirlar = []
+    acemilik = rng.betavariate(0.6, 0.6)  # gizli: 0 usta, 1 acemi; veriye yazılmaz
+    seviye = int(rng.random() < 0.75 - 0.5 * acemilik)
+    degisim = sum(rng.random() < 0.05 + 0.30 * acemilik for _ in range(3))
+    onceki = sure(rng, 8 + 12 * acemilik, 4)  # kriz alarmı ekranında geçen süre
+    yanlis = ipucu = geri = 0
     for sahne in (1, 2, 3):
-        sure = min(60.0, max(2.0, rng.gauss(10 + 30 * (1 - beceri) + 4 * yanlis, 5)))
-        ilk = min(sure, max(0.5, rng.gauss(0.5 * sure, 2)))
-        # Etiket kuralı (gürültülü): acemilik, önceki yanlışlar, önceki etiket ve uzun karar süresi
-        # etiketi 1 yönünde iter; Deneyimliyim seviyesi tersine çeker.
-        z = (-2.6 + 2.5 * (1 - beceri) + 0.6 * yanlis + 0.9 * onceki_etiket
-             - 0.5 * seviye + 0.03 * (sure - 15) + rng.gauss(0, 0.5))
-        etiket = 1 if rng.random() < sigmoid(z) else 0
-        satirlar.append({
-            "oturum": kimlik,
-            "sahne_no": sahne,
-            "seviye": seviye,
-            "karar_suresi_sn": round(sure, 1),
-            "onceki_yanlis_sayisi": yanlis,
-            "ipucu_sayisi": ipucu,
-            "ilk_tiklama_sn": round(ilk, 1),
-            "onceki_ipucu_gerekti": onceki_etiket,
-            "ipucu_gerekti": etiket,
-            "kaynak": "sentetik",
-        })
-        # Bu karardan sonra: ipucu isteme ve B seçme olasılıkları beceriye bağlı
-        if rng.random() < 0.05 + 0.35 * (1 - beceri):
-            ipucu += 1
-        if rng.random() < 0.1 + 0.5 * (1 - beceri):
-            yanlis += 1
-        onceki_etiket = etiket
-    return satirlar
-
-
-def gercek_var_mi(yol):
-    if not yol.exists():
-        return False
-    with yol.open(encoding="utf-8", newline="") as dosya:
-        return any(satir.get("kaynak") == "gercek" for satir in csv.DictReader(dosya))
+        b_secti = rng.random() < 0.05 + 0.55 * acemilik
+        tutor = rng.random() < 0.02 + 0.40 * acemilik
+        geri_al = rng.random() < 0.02 + 0.20 * acemilik
+        karar = sure(rng, 12 + 22 * acemilik + 8 * tutor + 5 * geri_al, 6)
+        if seviye == 1:
+            karar = min(karar, 60.0)
+        yield {
+            "oturum": kimlik, "sahne_no": sahne, "seviye": seviye, "onceki_sure_sn": onceki,
+            "onceki_yanlis_sayisi": yanlis, "ipucu_sayisi": ipucu, "geri_al_sayisi": geri,
+            "giris_degisim": degisim, "karar_suresi_sn": karar, "secim": "B" if b_secti else "A",
+            "ipucu_gerekti": int(b_secti or tutor or geri_al), "kaynak": "sentetik",
+        }
+        yanlis, ipucu, geri, onceki = yanlis + b_secti, ipucu + tutor, geri + geri_al, karar
 
 
 def main():
-    arac = argparse.ArgumentParser(description="SE Primer sentetik oturum üreticisi")
-    arac.add_argument("--oturum", type=int, default=40, help="üretilecek oturum sayısı")
-    args = arac.parse_args()
+    arac = argparse.ArgumentParser(description=__doc__)
+    arac.add_argument("--oturum", type=int, default=600)
+    adet = arac.parse_args().oturum
 
-    if gercek_var_mi(CIKTI):
-        sys.exit("✗ data/oturumlar.csv içinde gerçek oturumlar var; üzerine yazılmadı.")
+    gercek = []
+    if CIKTI.exists():
+        with CIKTI.open(encoding="utf-8", newline="") as dosya:
+            gercek = [s for s in csv.DictReader(dosya) if s["kaynak"] == "gercek"]
 
     rng = random.Random(SEED)
-    kimlikler = set()
-    satirlar = []
-    while len(kimlikler) < args.oturum:
-        kimlik = f"{rng.getrandbits(24):06x}"
-        if kimlik in kimlikler:
-            continue
-        kimlikler.add(kimlik)
-        satirlar.extend(oturum_uret(rng, kimlik))
-
-    CIKTI.parent.mkdir(parents=True, exist_ok=True)
+    sentetik = [s for i in range(adet) for s in oturum_uret(rng, f"s{i:03d}")]
     with CIKTI.open("w", encoding="utf-8", newline="") as dosya:
-        yazar = csv.DictWriter(dosya, fieldnames=SUTUNLAR)
+        yazar = csv.DictWriter(dosya, fieldnames=SUTUNLAR, lineterminator="\n")
         yazar.writeheader()
-        yazar.writerows(satirlar)
-
-    pozitif = sum(s["ipucu_gerekti"] for s in satirlar)
-    print(f"✓ {args.oturum} sentetik oturum, {len(satirlar)} satır → {CIKTI}")
-    print(f"  ipucu_gerekti: {pozitif} pozitif, {len(satirlar) - pozitif} negatif")
+        yazar.writerows(gercek + sentetik)
+    print(f"✓ {len(sentetik)} sentetik, {len(gercek)} gerçek satır → data/oturumlar.csv")
 
 
 if __name__ == "__main__":

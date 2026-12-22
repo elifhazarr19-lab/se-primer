@@ -1,49 +1,25 @@
-# Vize sınav tasarımı
+# Sizinle uyumlanan vize sorusu
 
-## Bu sınavı ben olsam nasıl tasarlardım
+**Nasıl tasarlardım?** Primer herkese aynı hikâyeyi anlatır ama kişinin takıldığı yerde derinleşir. Sınav da öyle olabilir: senaryo ortak, sayılar öğrencinin kendi ödevinden. Herkes kâğıdının başına kendi eşiğini, metriğini ve toleransını yazar, cevapları bu sayılarla verir. Böylece tanım ezberlemek ya da yandakine bakmak işe yaramaz. Puanın çoğu "ne" değil "neden" ve "ne görseydin fikrini değiştirirdin" sorularına gider.
 
-The Primer'daki oyuncu, anlatının kurallarıyla değil yaptığı seçimlerin sonucuyla öğrenir. Ben de
-sınavda ezber yerine bu tür bir düşünmeyi ölçerdim. Öğrenci bir sistemin neden öyle davrandığını
-açıklayabilmeli ve yeni bir durumda tahmin yürütebilmeli. Üç ilke yönetirdi:
+## Soru (40 dakika, kapalı kitap)
 
-1. **Gerekçe, cevaptan önce gelir.** Her soru "ne" yerine "neden" ve "ne olmazdı" diye sorar.
-   Doğru cevap bir kelime değil, bir karşılaştırmadır.
-2. **Çeldiriciler yanlış değil, eksiktir.** Yanlış seçenek ya da yarım bilgi, öğrencinin
-   sık yaptığı hatayı temsil eder: "yüksek doğruluk her zaman yeterlidir" gibi.
-3. **Uygulama, tanımın yerini tutar.** Kavram bir senaryoda kullanılmadan ölçülmüş sayılmaz.
+> Kâğıdının başına yaz: modelinin metriği ____, kabul eşiği ____, parite toleransı ____.
 
-## Özgün sınav sorusu (1 sayfa, 40 dk)
+Bir ekip, oyuncunun yardıma ihtiyaç duyacağını tahmin eden bir model eğitiyor. İlk ölçümde ROC-AUC **0,83**. Kod incelemesinde biri şunu fark ediyor: her oyuncunun üç satırı var ve satırlar eğitim ile teste karışık dağılmış. Düzeltip yeniden ölçüyorlar: **0,65**. Eşikleri 0,70.
 
-**Senaryo.** Bir ekip, oyuncunun karar süresi ve seçim geçmişinden "bu oyuncuya ipucu gerekir mi"
-sorusunu yanıtlayan bir sınıflandırıcı eğitti. Test sonucu: ROC-AUC = 0,91. Ekip modeli hemen
-yayınlamak istiyor. Ama test verisi, eğitim verisiyle aynı oyuncu oturumlarından alınmış.
-Eşik (0,70) ise sonuç açıklandıktan sonra belirlendi.
-
-**(a) [25 puan]** Test verisinin neden ayrı oturumlardan alınması gerektiğini açıklayın.
-Hangi sızıntı türü bu durumda ortaya çıkar? Sonucu güvenilir kılmak için hangi değişiklik gerekir?
-
-**(b) [25 puan]** Eşiğin sonuç açıklandıktan sonra seçilmesi neden bir sorundur? Bu sorunu önlemek
-için eğitimden önce hangi üç değer sabitlenmelidir? Her biri için kısa bir gerekçe yazın.
-
-**(c) [25 puan]** Aynı model iki ortamda çalışıyor: Python sunucusu ve tarayıcıdaki JavaScript.
-Olasılıklar 0,4512 ve 0,4519 çıkıyor. Bu fark kabul edilebilir mi? Hangi test bu durumu yakalar,
-tolerans neye göre seçilir ve neden sıfır değil?
-
-**(d) [25 puan]** Ekip, modeli bir commit hash'i yerine `main` dalı üzerinden yayınlamayı
-planlıyor. Bu planın iki sakıncasını yazın. Yayın sonrası bir hata bulunursa geri alma adımlarını
-sırasıyla sıralayın.
+1. **(25p)** Model kötüleşti mi? Hangi sayıya inanırsın, neden? Aynı hata senin verinde olsaydı nerede ortaya çıkardı?
+2. **(25p)** Ekipten üç öneri geliyor: (a) eşiği 0,65'e çekelim, (b) daha çok veri toplayalım, (c) 0,83'ü raporlayalım. Her birini tek cümleyle değerlendir. Hangisi *geçerleme*, hangisi *doğrulama* sorununu gizler?
+3. **(25p)** Model yayında. 300 girdinin 299'unda Python ile tarayıcı arasındaki fark 1e-7, birinde 3e-3. Test kahinin hangisi ve ona neden güveniyorsun? Senin toleransınla sonuç ne olur? Toleransı 1e-2 yapmak neyi çözer, neyi gizler?
+4. **(25p)** Yeni sürüm parite testini geçiyor ama geçen haftanın 21. testi kırılıyor. Yayınlar mısın? Shadow, canary ve geri almayı doğru sırayla kullanarak bir plan yaz.
 
 ## Beklenen kavramlar ve çeldiriciler
 
-| Kavram | Doğru cevapta olması gereken | Sık yapılan hata (çeldirici) |
+| Soru | Öz | Çeldirici |
 |---|---|---|
-| Sızıntı | Test ve eğitim aynı oturumdan, bilgi iki tarafa sızar | "Veri çok olduğu için sorun olmaz" |
-| Eşik sabitleme | Eşik, sonuçtan önce tanımlanır; aksi halde seçim veriye uydurulur | "Eşiği en iyi sonuç veren değere çekmek doğaldır" |
-| Parite toleransı | Float32 yuvarlaması için küçük bir tolerans; eşik, ölçülen hataya ve karar sınırına göre seçilir | "Olasılık tam eşitse yayınlanabilir" |
-| Yayın sürümü | Commit hash'i değişmez; `main` değişebilir | "Dosya adı aynıysa sürüm aynıdır" |
+| 1 | Sızıntı. Model aynı, ölçüm dürüstleşti. | "Skor düştü, model bozuldu." |
+| 2 | Eşik sonuçtan sonra değişmez. (b) meşru ama geçeceği garanti değil. | "Eşik zaten keyfî, düşürülebilir." |
+| 3 | Diferansiyel test iki sistemin *aynı* olduğunu söyler, *doğru* olduğunu değil. Tek aykırı girdi en değerli bulgudur. | "Ortalama fark küçük, geçti." |
+| 4 | Parite regresyonun yerine geçmez. Önce düzelt, sonra gölge → kanarya → aşamalı. | "Asıl test pariteydi." |
 
-## Puanlama notu
-
-Tam puan için (a) ve (b) "neden" sorusuna yanıt vermeli. (c) için tolerans sayısı tek başına
-yeterli değil, toleransın nereden geldiği yazılmalı. (d) için en az iki sakınca ve sırayla geri
-alma adımı beklenir.
+Senaryodaki 0,83 ve 0,65 bu ödevde gerçekten ölçtüğümüz iki sayı (bizde sızıntıyla birlikte veri üreticisi de değişmişti, soruda sadeleştirdim). Üçüncü soruda tam puan yalnız "kahin de yanılabilir" diyene verilir: iki taraf aynı `model.onnx`'i kullandığı için dosyanın kendisi yanlışsa parite testi bunu görmez.

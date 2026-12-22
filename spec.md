@@ -1,6 +1,6 @@
 ﻿# SE Primer: spec.md
 
-> Sürüm 0.2 · Tarih: 26 Ekim 2026 · Durum: Onaylandı (geri al bandı ve serbest tutor sorusu eklendi)
+> Sürüm 0.4 · Durum: Onaylandı. Bölüm 1–7 birinci ödevden (26 Ekim 2026), Bölüm 8 v2 model kapısı
 > YZM301 Yazılım Gerçekleme ve Test · Ödev 1 · Adım 1 / 6
 
 ## 1. Amaç
@@ -204,6 +204,8 @@ Taban örnekten farkı: karar değiştirme, giriş kararsızlığı ve önceki e
 
 - Hedef: en az **15 gerçek oturum** (45 satır). Veri Toplama Modu'nda model müdahale etmez; yoksa kendi etkisini öğrenirdi.
 - Eğitim için en az 10 pozitif ve 10 negatif satır gerekir. Yoksa `train.py` durur.
+- Sentetik veri: 600 oturum. İlk deneme 60 oturumla yapıldı, ROC-AUC 0,65 çıktı ve kapı sürümü durdurdu. Eşik ve üretici kuralı değiştirilmedi, yalnız örneklem büyütüldü (gerekçe: README, "Sentetik veri").
+- Gerçek satırlar eğitimde 10 kat ağırlıklıdır. Bu sayı, gerçek veri görülmeden önce sabitlendi.
 - `kaynak`: `gercek` | `sentetik`. Kişisel veri toplanmaz.
 
 ### 8.5 Eval metriği ve kabul eşiği
@@ -222,7 +224,7 @@ Taban örnekten farkı: karar değiştirme, giriş kararsızlığı ve önceki e
 - O zaman: Betik hata koduyla durur ve `model/` klasörü değişmez.
 
 **AK-7 · Model kararı oyunu değiştirir**
-- Verilen: İki oyuncu da Deneyimliyim seviyesinde ve Karar 2 ekranında. Biri hızlı ve A seçerek gelmiş, diğeri tutoru açıp geri alarak ve B seçerek gelmiş.
+- Verilen: İki oyuncu da Deneyimliyim seviyesinde ve Karar 2 ekranında. Biri hızlı ve A seçerek gelmiş. Diğeri girişte fikir değiştirmiş, Karar 1'de tutoru açıp 30 saniye beklemiş, bir kez geri almış ve B seçmiş.
 - Ne zaman: Karar 2 ekranı açılır.
 - O zaman: Birincide p < 0,50 olur ve sayaç çalışır. İkincide p ≥ 0,50 olur, "Yardım modu açık" görünür ve sayaç yoktur.
 

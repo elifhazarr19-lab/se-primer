@@ -1,81 +1,71 @@
 {
-  "model_surumu": "2.0",
-  "onnx_sha256": "fce332014a54534f250c65d1b80c8ae9566c943f5033eb61ebddd72f725d8f1a",
-  "ozellik_sirasi": [
-    "seviye",
-    "sahne_no",
-    "karar_suresi_sn",
-    "onceki_yanlis_sayisi",
-    "ipucu_sayisi",
-    "ilk_tiklama_sn",
-    "onceki_ipucu_gerekti"
-  ],
   "tolerans": 0.0001,
+  "onnx_sha256": "4068fcb414146ca7cee3d35b67c5d9ba2ca07de8a0188db29f45efc9b9ee9860",
   "girdiler": [
     {
-      "id": 1,
+      "ad": "hızlı ve kararlı, sahne 2",
+      "girdi": {
+        "seviye": 1,
+        "sahne_no": 2,
+        "onceki_sure_sn": 8.0,
+        "onceki_yanlis_sayisi": 0,
+        "ipucu_sayisi": 0,
+        "geri_al_sayisi": 0,
+        "giris_degisim": 0
+      },
+      "p": 0.23316661
+    },
+    {
+      "ad": "tereddütlü ve hatalı, sahne 2",
+      "girdi": {
+        "seviye": 1,
+        "sahne_no": 2,
+        "onceki_sure_sn": 41.5,
+        "onceki_yanlis_sayisi": 1,
+        "ipucu_sayisi": 1,
+        "geri_al_sayisi": 1,
+        "giris_degisim": 1
+      },
+      "p": 0.80130523
+    },
+    {
+      "ad": "yeni başlayan, ilk karar",
       "girdi": {
         "seviye": 0,
         "sahne_no": 1,
-        "karar_suresi_sn": 5.0,
+        "onceki_sure_sn": 12.3,
         "onceki_yanlis_sayisi": 0,
         "ipucu_sayisi": 0,
-        "ilk_tiklama_sn": 2.0,
-        "onceki_ipucu_gerekti": 0
+        "geri_al_sayisi": 0,
+        "giris_degisim": 0
       },
-      "p": 0.03587729
+      "p": 0.41541928
     },
     {
-      "id": 2,
+      "ad": "iki hatalı karar, sahne 3",
       "girdi": {
         "seviye": 0,
-        "sahne_no": 2,
-        "karar_suresi_sn": 45.0,
+        "sahne_no": 3,
+        "onceki_sure_sn": 27.4,
         "onceki_yanlis_sayisi": 2,
         "ipucu_sayisi": 1,
-        "ilk_tiklama_sn": 20.0,
-        "onceki_ipucu_gerekti": 1
+        "geri_al_sayisi": 0,
+        "giris_degisim": 2
       },
-      "p": 0.90062034
+      "p": 0.73857212
     },
     {
-      "id": 3,
-      "girdi": {
-        "seviye": 1,
-        "sahne_no": 3,
-        "karar_suresi_sn": 30.0,
-        "onceki_yanlis_sayisi": 1,
-        "ipucu_sayisi": 0,
-        "ilk_tiklama_sn": 12.0,
-        "onceki_ipucu_gerekti": 0
-      },
-      "p": 0.36994559
-    },
-    {
-      "id": 4,
+      "ad": "uzun bekleme ve geri alma, sahne 3",
       "girdi": {
         "seviye": 0,
         "sahne_no": 3,
-        "karar_suresi_sn": 58.0,
-        "onceki_yanlis_sayisi": 3,
-        "ipucu_sayisi": 2,
-        "ilk_tiklama_sn": 30.0,
-        "onceki_ipucu_gerekti": 1
-      },
-      "p": 0.99077916
-    },
-    {
-      "id": 5,
-      "girdi": {
-        "seviye": 1,
-        "sahne_no": 1,
-        "karar_suresi_sn": 9.5,
+        "onceki_sure_sn": 60.0,
         "onceki_yanlis_sayisi": 0,
         "ipucu_sayisi": 0,
-        "ilk_tiklama_sn": 4.5,
-        "onceki_ipucu_gerekti": 0
+        "geri_al_sayisi": 1,
+        "giris_degisim": 0
       },
-      "p": 0.02913699
+      "p": 0.85288906
     }
   ]
 }

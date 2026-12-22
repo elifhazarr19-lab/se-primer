@@ -1,60 +1,57 @@
-# SE Primer model kartı: takılma tahmini (ipucu_gerekti)
+---
+license: mit
+language: tr
+library_name: onnx
+pipeline_tag: tabular-classification
+tags: [tabular-classification, scikit-learn, onnx, education]
+---
 
-Sürüm: **2.0** · Seed: 13 · Eşik olasılığı: 0.5
+# SE Primer: yardım ihtiyacı tahmini (v2.0)
 
 ## Amaç
 
-Oyuncunun karar ekranındaki davranışından, bir sonraki kararda ipucu gerekip gerekmediğini tahmin eder.
+SE Primer oyununda bir karar ekranı açıldığında, oyuncunun o ekranda yardıma ihtiyaç duyup
+duymayacağını tahmin eder. p ≥ 0.50 ise oyun somut bir kontrol sorusu gösterir ve süre
+sayacını kaldırır. Model: `StandardScaler → LogisticRegression`.
 
-Model girdi olarak bir oyuncunun karar ekranındaki davranış özetini alır ve `ipucu_gerekti`
-olasılığını döndürür. Olasılık 0.5 ve üzerindeyse oyunda "Yardım modu" açılır.
+## Girdi (`input`, float32, bu sırayla)
 
-## Girdiler (sütun sırası = config.json `features` sırası)
+| # | Özellik | Tanım | Katsayı (ölçeklenmiş) |
+|---|---|---|---|
+| 1 | `seviye` | 0 Yeni başladım, 1 Deneyimliyim | -0.12 |
+| 2 | `sahne_no` | karar sırası: 1, 2, 3 | -0.30 |
+| 3 | `onceki_sure_sn` | bir önceki ekranda geçen süre (sn) | +0.65 |
+| 4 | `onceki_yanlis_sayisi` | önceki kararlarda B seçme sayısı | +0.22 |
+| 5 | `ipucu_sayisi` | önceki kararlarda tutoru açma sayısı | -0.06 |
+| 6 | `geri_al_sayisi` | önceki kararlarda Geri Al sayısı | +0.03 |
+| 7 | `giris_degisim` | giriş sorularında seçim değiştirme sayısı | +0.21 |
 
-| Sıra | Özellik | Tanım |
-|---|---|---|
-| 1 | `seviye` | 0 Yeni başladım, 1 Deneyimliyim |
-| 2 | `sahne_no` | karar sırası: 1, 2, 3 |
-| 3 | `karar_suresi_sn` | ekran açılışından seçime kadar geçen süre (sn) |
-| 4 | `onceki_yanlis_sayisi` | önceki kararlarda B seçeneği sayısı (adet) |
-| 5 | `ipucu_sayisi` | önceki kararlarda "Emin değil misin?" açılış sayısı (adet) |
-| 6 | `ilk_tiklama_sn` | ekran açılışından ilk seçime kadar geçen süre (sn) |
-| 7 | `onceki_ipucu_gerekti` | önceki karar için etiket (ilk karar için 0) |
-
-## Çıktı
-
-`probabilities[1]` = `ipucu_gerekti = 1` olasılığı. Sınıf sırası: [0, 1].
+Çıktı: `probabilities[n, 2]`. İkinci sütun yardım gerekme olasılığıdır.
 
 ## Veri
 
-- Satır: 120 · Oturum: 40 · Pozitif: 45 · Negatif: 75
-- Gerçek satır: 0 · Sentetik satır: 120
-- > **Yayın uyarısı:** Bu eğitimde gerçek oturum sayısı 0 (hedef 15). Gerçek oturum hedefin altındaysa model yalnızca eğitim hattını doğrular; RELEASE.md'deki yayın kontrol listesi bunu engeller.
-- Sentetik üretici kuralı ve tohumu: [data/SOZLUK.md](../data/SOZLUK.md)
-- Veri dosyası sha256: `e8021cc7f95dbbe362e1c70d090f37ae43298943f76c0d3a065aef4d5c540212`
+0 gerçek ve 600 sentetik oturum, toplam 1800 karar satırı
+(881 pozitif). Etiket bir vekil ölçüdür: oyuncu o ekranda tutoru açtıysa, geri aldıysa, B
+seçtiyse ya da süresi dolduysa 1. Gerçek satırlar eğitimde 10 kat ağırlıklıdır.
+Kişisel veri yoktur.
 
-## Eval (5 katlı tabakalı çapraz doğrulama, seed 13)
+## Metrikler (oturuma göre gruplu 5 kat, tohum 13)
 
-| Metrik | Değer |
-|---|---|
-| cv_roc_auc_ortalama | 0.8252 |
-| cv_roc_auc_katlar | [0.837, 0.7556, 0.8963, 0.7926, 0.8444] |
-| cv_dengeli_dogruluk | 0.7133 |
-| esik_roc_auc | 0.7 |
-| esik_dengeli_dogruluk | 0.5 |
+| Metrik | Değer | Eşik (eğitimden önce yazıldı) |
+|---|---|---|
+| ROC-AUC, tüm veri | 0.7085 | ≥ 0.70 |
+| Dengeli doğruluk, tüm veri | 0.6572 | > 0.50 |
 
-Kabul eşikleri (spec §8.5): ortalama ROC-AUC ≥ 0.7, dengeli doğruluk > 0.5.
-ONNX ↔ sklearn en büyük fark: 7.51e-08 (eşik 0.0001).
+Henüz gerçek oturum yok. Bu sayılar yalnız eğitim hattının çalıştığını gösterir.
 
-## Sınırlar ve kullanım
+## Sınırlar
 
-- Bu model karar vermez; oyunun zorluğunu ayarlamak için bir sinyal üretir.
-- Eğitim verisi küçük ve (kısmen) sentetik. Sonuçlar genellenebilir değildir.
-- Gerçek kişisel veri, ad, e-posta veya cihaz kimliği yoktur. Oturum kimlikleri rastgele üretilir.
-- Tarayıcıda çalışan model herkes tarafından indirilebilir. Gizli veriyle eğitilmiş değildir.
+- Sentetik satırların etiketi bizim yazdığımız kuraldan gelir. Tüm veri üzerindeki sonuç kısmen o
+  kuralı geri öğrenmeyi ölçer.
+- Aynı kişinin birden çok oturumu varsa oturumlar bağımsız değildir ve tekrar oynayan cevapları
+  hatırlar. Kişi kimliği tutulmadığı için bu ölçülemez.
+- B seçmek her zaman yardım ihtiyacı demek değildir.
 
-## Sürüm bilgisi
+## Kullanılmaması gereken durumlar
 
-- scikit-learn 1.9.1, skl2onnx 1.20.0,
-  onnxruntime 1.31.1, Python 3.14
-- model.onnx sha256: `fce332014a54534f250c65d1b80c8ae9566c943f5033eb61ebddd72f725d8f1a`
+Öğrenci notlandırma, işe alım, yetkinlik ölçümü ya da bu oyun dışındaki herhangi bir karar.

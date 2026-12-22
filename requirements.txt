@@ -1,12 +1,8 @@
-# SE Primer v2: model eğitimi ve Python referans tüketicisi
-# Python 3.14 ile test edildi (scikit-learn 1.9.1 ve skl2onnx 1.20.0 bu sürümlerde doğrulandı).
-# Kurulum:
-#   python -m venv .venv
-#   .venv\Scripts\pip install -r requirements.txt     (macOS/Linux: .venv/bin/pip)
+# Python 3.12+ (3.14 ile çalıştırıldı). Sürümler sabit: aynı veri aynı modeli vermeli.
+numpy==2.5.4
+onnx==1.23.2
+onnxruntime==1.31.1
+pandas==3.1.0
 scikit-learn==1.9.1
+scipy==1.18.1
 skl2onnx==1.20.0
-onnx
-onnxruntime
-pandas
-numpy
-huggingface_hub

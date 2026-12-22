@@ -1,25 +1,23 @@
-// SE Primer v2: model paritesi (tarayıcı ↔ Python).
-// Kaynak: tests/parite.json (tests/parite.py üretir). Uygulama ?parite= parametresiyle verilen
-// tek bir karar girdisi için olasılığı data-cy="p" alanında gösterir (6 ondalık, nokta ayraçlı).
-// Kabul: her girdi için |tarayıcı − Python| < tolerans (1e-4). Spec §8.5 ve AK-8.
+// Diferansiyel test: aynı model.onnx, iki ortam. Kahin: tests/parite.py → tests/parite.json.
+// Kabul (spec §8.5, AK-8): her referans girdide |tarayıcı − Python| < 1e-4.
 
-describe('Model paritesi: tarayıcı (onnxruntime-web) ↔ Python referansı', () => {
-  it('5 referans girdinin hepsinde olasılık farkı tolerans içinde', () => {
-    cy.readFile('tests/parite.json').then((referans) => {
-      referans.girdiler.forEach(({ id, girdi, p }) => {
-        cy.visit(`/?parite=${encodeURIComponent(JSON.stringify(girdi))}`);
-        cy.get('[data-cy="p"]', { timeout: 20000 })
-          .should('be.visible')
-          .invoke('text')
-          .then((metin) => {
-            const tarayici = parseFloat(metin.trim());
-            expect(Number.isNaN(tarayici), `girdi ${id}: p okunamadı ("${metin}")`).to.equal(false);
-            expect(
-              Math.abs(tarayici - p),
-              `girdi ${id}: tarayıcı ${tarayici}, Python ${p}`
-            ).to.be.lessThan(referans.tolerans);
-          });
+const { girdiler, tolerans } = require('../../tests/parite.json');
+
+describe('Parite: tarayıcı (onnxruntime-web) ↔ Python (onnxruntime)', () => {
+  girdiler.forEach(({ ad, girdi, p }) => {
+    it(`${ad}: |Δ| < ${tolerans}`, () => {
+      cy.visit('/', { qs: { parite: JSON.stringify(girdi) } });
+      cy.get('[data-cy="p"]', { timeout: 30000 }).invoke('text').then((metin) => {
+        const fark = Math.abs(Number(metin) - p);
+        cy.log(`tarayıcı ${metin} · Python ${p} · |Δ| ${fark.toExponential(1)}`);
+        expect(fark).to.be.lessThan(tolerans);
       });
     });
+  });
+
+  it('eksik özellikte sayı uydurmaz, hata gösterir', () => {
+    cy.visit('/', { qs: { parite: JSON.stringify({ seviye: 1 }) } });
+    cy.get('[data-cy="hata"]', { timeout: 30000 }).should('contain', 'eksik özellik');
+    cy.get('[data-cy="p"]').should('not.exist');
   });
 });

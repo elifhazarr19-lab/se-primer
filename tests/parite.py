@@ -1,11 +1,7 @@
-"""İkinci tüketici: Python referans betiği (parite testinin "doğru cevap" kaynağı).
+"""Test kahini (oracle): model.onnx'i Python'da çalıştırır.
 
-model/model.onnx ve model/config.json'u okur, 5 referans girdi için olasılığı hesaplar ve
-tests/parite.json dosyasına yazar. Cypress testi (cypress/e2e/parite.cy.js) aynı girdileri
-tarayıcıdaki Primer uygulamasına verir ve iki sayının farkını ≤ 1e-4 diye kontrol eder.
-
-Kullanım (proje kökünden):
-    .venv\\Scripts\\python tests\\parite.py
+python tests/parite.py            → tests/parite.json dosyasını üretir (5 referans girdi)
+python tests/parite.py --kontrol  → dosyadaki olasılıkları yeniden hesaplayıp karşılaştırır
 """
 
 import hashlib
@@ -16,51 +12,48 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 
-if hasattr(sys.stdout, "reconfigure"):  # Windows konsolu (cp1254) için
-    sys.stdout.reconfigure(encoding="utf-8")
+for akis in (sys.stdout, sys.stderr):
+    if hasattr(akis, "reconfigure"):
+        akis.reconfigure(encoding="utf-8")
 
 KOK = Path(__file__).resolve().parent.parent
-MODEL_DIR = KOK / "model"
 CIKTI = KOK / "tests" / "parite.json"
 TOLERANS = 1e-4
-
-# 5 referans girdi. Değerler sabit ve elle seçildi; kapsam: acemi/usta, iki seviye, farklı sahneler.
-REFERANS_GIRDILER = [
-    {"seviye": 0, "sahne_no": 1, "karar_suresi_sn": 5.0, "onceki_yanlis_sayisi": 0,
-     "ipucu_sayisi": 0, "ilk_tiklama_sn": 2.0, "onceki_ipucu_gerekti": 0},
-    {"seviye": 0, "sahne_no": 2, "karar_suresi_sn": 45.0, "onceki_yanlis_sayisi": 2,
-     "ipucu_sayisi": 1, "ilk_tiklama_sn": 20.0, "onceki_ipucu_gerekti": 1},
-    {"seviye": 1, "sahne_no": 3, "karar_suresi_sn": 30.0, "onceki_yanlis_sayisi": 1,
-     "ipucu_sayisi": 0, "ilk_tiklama_sn": 12.0, "onceki_ipucu_gerekti": 0},
-    {"seviye": 0, "sahne_no": 3, "karar_suresi_sn": 58.0, "onceki_yanlis_sayisi": 3,
-     "ipucu_sayisi": 2, "ilk_tiklama_sn": 30.0, "onceki_ipucu_gerekti": 1},
-    {"seviye": 1, "sahne_no": 1, "karar_suresi_sn": 9.5, "onceki_yanlis_sayisi": 0,
-     "ipucu_sayisi": 0, "ilk_tiklama_sn": 4.5, "onceki_ipucu_gerekti": 0},
+# Sıra: seviye, sahne_no, onceki_sure_sn, onceki_yanlis, ipucu, geri_al, giris_degisim
+REFERANS = [
+    ("hızlı ve kararlı, sahne 2", [1, 2, 8.0, 0, 0, 0, 0]),
+    ("tereddütlü ve hatalı, sahne 2", [1, 2, 41.5, 1, 1, 1, 1]),
+    ("yeni başlayan, ilk karar", [0, 1, 12.3, 0, 0, 0, 0]),
+    ("iki hatalı karar, sahne 3", [0, 3, 27.4, 2, 1, 0, 2]),
+    ("uzun bekleme ve geri alma, sahne 3", [0, 3, 60.0, 0, 0, 1, 0]),
 ]
 
 
 def main():
-    config = json.loads((MODEL_DIR / "config.json").read_text(encoding="utf-8"))
-    ozellik_sirasi = [o["name"] for o in config["features"]]
-    onnx_yolu = MODEL_DIR / "model.onnx"
-    oturum = ort.InferenceSession(str(onnx_yolu))
+    config = json.loads((KOK / "model" / "config.json").read_text(encoding="utf-8"))
+    icerik = (KOK / "model" / "model.onnx").read_bytes()
+    oturum = ort.InferenceSession(icerik)
+    adlar = [o["name"] for o in config["features"]]
 
-    girdiler = []
-    for i, girdi in enumerate(REFERANS_GIRDILER, start=1):
-        x = np.array([[girdi[ad] for ad in ozellik_sirasi]], dtype=np.float32)
-        p = float(oturum.run(["probabilities"], {"input": x})[0][0][1])
-        girdiler.append({"id": i, "girdi": girdi, "p": round(p, 8)})
-        print(f"  {i}. p(ipucu_gerekti) = {p:.6f}  {girdi}")
+    def olasilik(girdi):
+        x = np.array([[girdi[ad] for ad in adlar]], dtype=np.float32)
+        return float(oturum.run(["probabilities"], {"input": x})[0][0][1])
 
-    cikti = {
-        "model_surumu": config["surum"],
-        "onnx_sha256": hashlib.sha256(onnx_yolu.read_bytes()).hexdigest(),
-        "ozellik_sirasi": ozellik_sirasi,
+    if "--kontrol" in sys.argv:
+        referans = json.loads(CIKTI.read_text(encoding="utf-8"))
+        fark = max(abs(olasilik(g["girdi"]) - g["p"]) for g in referans["girdiler"])
+        print(f"en büyük fark {fark:.1e} (tolerans {TOLERANS:.0e})")
+        sys.exit(0 if fark < TOLERANS else 1)
+
+    girdiler = [{"ad": ad, "girdi": dict(zip(adlar, x))} for ad, x in REFERANS]
+    for g in girdiler:
+        g["p"] = round(olasilik(g["girdi"]), 8)
+        print(f"  p = {g['p']:.6f}  {g['ad']}")
+    CIKTI.write_text(json.dumps({
         "tolerans": TOLERANS,
+        "onnx_sha256": hashlib.sha256(icerik).hexdigest(),
         "girdiler": girdiler,
-    }
-    CIKTI.write_text(json.dumps(cikti, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"✓ {len(girdiler)} referans olasılık yazıldı → {CIKTI}")
+    }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

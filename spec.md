@@ -170,66 +170,65 @@ stateDiagram-v2
 - **V5 (seviye sayısı):** Ödevdeki iki örnek seviye (Yeni başladım, Deneyimliyim) esas alındı. Ara seviye eklenmedi; ekstra yol Cypress kapsamını ve eval kapsamını büyütür, puana katkısı yoktur.
 - **Açık soru:** Rol seçiminin anlatıya etkisinin derinliği Stitch tasarım aşamasında netleşecek.
 
-## 8. Model Kapısı (v2): takılma tahmini
+## 8. Model Kapısı (v2): yardım ihtiyacı tahmini
 
-Bu bölüm model gereksinimini, eval metriğini ve kabul eşiğini içerir. Eşik eğitimden **önce** yazıldı. Eşiği geçmeyen model yayınlanmaz.
+Eşikler eğitimden **önce** yazıldı. Eşiği geçmeyen model yayınlanmaz.
 
-### 8.1 Amaç
+**v0.4 değişikliği.** v0.3 tasarımı ve onunla yapılan deneme eğitimi (yalnız sentetik veri, hiç yayınlanmadı) iki hata nedeniyle iptal edildi: (1) model, etiketi zaten belli olan kararı tahmin ediyordu; (2) çapraz doğrulamada aynı oturumun satırları hem eğitime hem teste düşüyordu. Kabul eşikleri değişmedi, ölçüm sıkılaştı.
 
-Oyuncu bu karar ekranında takılacak mı? Model, oyuncunun davranışından bu olasılığı tahmin eder. Olasılık eşiği geçerse oyunun davranışı değişir: tutor daha somut bir ipucu verir ve Deneyimliyim modunda 60 saniyelik sayaç kalkar ("Yardım modu").
+### 8.1 Amaç ve zamanlama
 
-**Zamanlama:** Model, bir karar kesinleştiğinde (3 sn "Geri al" bandı bittiğinde) o kararın satırı üzerinde çalışır. Sonuç, **bir sonraki karar ekranında** uygulanır (AK-7). Bu sayede modelin gördüğü girdiler, eğitimdeki satırların tanımıyla aynıdır: süreler kesinleşmiş, etiket o karar için bilinmektedir.
+Soru: **Oyuncu, şimdi açılan karar ekranında yardıma ihtiyaç duyacak mı?**
 
-### 8.2 Girdi (özellikler) ve veri sütunları
+Model, karar ekranı açıldığı anda çalışır ve yalnız o ana kadar olan davranışı görür. Oyuncunun o ekranda ne yapacağı girdi değildir. Olasılık ≥ 0,50 ise **Yardım modu** aynı ekranda açılır: somut kontrol sorusu gösterilir ve Deneyimliyim seviyesinde 60 saniyelik sayaç kalkar.
 
-Veri dosyası `data/oturumlar.csv` aşağıdaki sütunları taşır. Her satır bir karar ekranıdır. Ödev şablonundaki sütun adları korunmuştur.
+### 8.2 Girdiler
 
-| Sütun | Tanım | Birim / değer |
+| Özellik | Tanım (karar ekranı açıldığı anda bilinen) | Neden |
 |---|---|---|
-| `oturum` | Rastgele oturum kimliği (ad, e-posta, cihaz kimliği yok) | metin |
-| `sahne_no` | Karar sırası | 1, 2, 3 |
-| `seviye` | "Yeni başladım" 0, "Deneyimliyim" 1 | 0/1 |
-| `karar_suresi_sn` | Karar ekranı açıldıktan sonra kararın kesinleşmesine kadar geçen süre | saniye |
-| `onceki_yanlis_sayisi` | Bu karardan önce verilen B seçeneği sayısı (karar 1, 2, 3 için B = kötü seçenek) | adet |
-| `ipucu_sayisi` | Bu karardan önce "Emin değil misin?" (tutor) düğmesinin açılış sayısı | adet |
-| `ilk_tiklama_sn` | Karar ekranı açıldıktan sonra ilk seçime kadar geçen süre | saniye |
-| `onceki_ipucu_gerekti` | Önceki karar için etiket (ilk karar için 0) | 0/1 |
-| `ipucu_gerekti` | Hedef etiket (bkz. 8.3) | 0/1 |
-| `kaynak` | `gercek` veya `sentetik` | metin |
+| `seviye` | Yeni başladım 0, Deneyimliyim 1 | Oyuncunun kendi beyanı |
+| `sahne_no` | 1, 2, 3 | Kararların zorluğu farklı |
+| `onceki_sure_sn` | Bir önceki ekranda geçen süre. Sahne 1 için kriz alarmı ekranı, sahne 2 ve 3 için önceki karar | Tereddüt |
+| `onceki_yanlis_sayisi` | Önceki kararlarda B seçme (süre dolması dahil) sayısı | Hata örüntüsü |
+| `ipucu_sayisi` | Önceki kararlarda tutoru açma sayısı | Yardım arama |
+| `geri_al_sayisi` | Önceki kararlarda "Geri Al" sayısı | Karar değiştirme |
+| `giris_degisim` | Giriş sorularında seçimi değiştirme sayısı | Kararsızlık |
 
-Model girdisi: `seviye`, `sahne_no`, `karar_suresi_sn`, `onceki_yanlis_sayisi`, `ipucu_sayisi`, `ilk_tiklama_sn`, `onceki_ipucu_gerekti`. Etiket `ipucu_gerekti`. Etiketle sızıntı olmaması için "Geri al" ve tutora yazılan soru girdi olarak kullanılmaz.
+Taban örnekten farkı: karar değiştirme, giriş kararsızlığı ve önceki ekrandaki tereddüt eklendi; o anki kararın süresi ise karar bitmeden bilinemeyeceği için girdi olmaktan çıkarıldı.
 
-### 8.3 Etiket (hedef)
+### 8.3 Etiket
 
-`ipucu_gerekti = 1`, o kararda oyuncu "Geri al" kullandıysa **veya** tutora soru yazdıysa. Aksi halde `0`. Bu, oyuncunun yardım ihtiyacının gözlenebilir bir göstergesidir.
+`ipucu_gerekti = 1`, oyuncu **o ekranda** tutoru açtıysa, "Geri Al" kullandıysa, B seçtiyse ya da süresi dolduysa. Aksi halde 0. Bu bir vekil ölçüdür: yardım ihtiyacını doğrudan değil, davranıştaki izinden ölçer.
 
 ### 8.4 Veri
 
-- En az **15 gerçek oturum** (her oturum 3 karar, yani en az 45 satır). Gerçek kişilerden alınır, kayıt anonimdir (ad, e-posta, cihaz kimliği yok).
-- Veri Toplama Modu: uygulama oturum sonunda satırları CSV olarak indirir. `kaynak` sütunu `gercek` ya da `sentetik` olarak işaretlenir.
+- Hedef: en az **15 gerçek oturum** (45 satır). Veri Toplama Modu'nda model müdahale etmez; yoksa kendi etkisini öğrenirdi.
 - Eğitim için en az 10 pozitif ve 10 negatif satır gerekir. Yoksa `train.py` durur.
+- `kaynak`: `gercek` | `sentetik`. Kişisel veri toplanmaz.
 
-### 8.5 Eval metriği ve kabul eşiği (eğitimden önce sabit)
+### 8.5 Eval metriği ve kabul eşiği
 
-- **Metrik:** 5 katlı tabakalı çapraz doğrulamada ortalama ROC-AUC.
-- **Kabul eşiği:** ortalama ROC-AUC ≥ **0,70**. Ayrıca dengeli doğruluk (balanced accuracy) çoğunluk sınıfı tahmininden (0,50) yüksek olmalı.
-- **Eşdeğerlik:** `model.onnx` ile sklearn arasındaki en büyük olasılık farkı ≤ **1e-4**.
-- **Tarayıcı paritesi:** Python referans olasılığı ile tarayıcıdaki `onnxruntime-web` olasılığı arasındaki fark ≤ **1e-4** (5 referans girdide).
-- **Eşik olasılığı:** `ipucu_gerekti` tahmini ≥ **0,50** ise "Yardım modu" açılır.
+- **Ölçüm:** 5 katlı, **oturuma göre gruplanmış** tabakalı çapraz doğrulama, tohum 13. Bir oturumun üç satırı hep aynı katta kalır.
+- **Kabul:** ortalama ROC-AUC ≥ **0,70** ve dengeli doğruluk > **0,50**.
+- Gerçek satırlar varsa onlar üzerindeki sonuç ayrıca raporlanır, sentetik sonuçla karıştırılmaz.
+- **ONNX ↔ sklearn** ve **tarayıcı ↔ Python** farkı < **1e-4**.
+- **Karar eşiği:** p ≥ **0,50** → Yardım modu.
 
-### 8.6 Model kabul örnekleri
+### 8.6 Yeni kabul örnekleri
 
-**AK-6 · Model eşiği geçmezse yayınlanmaz**
-- Verilen: Eğitim betiği çalıştırılır ve ortalama ROC-AUC 0,70'in altında kalır.
-- Ne zaman: `train.py` tamamlanır.
-- O zaman: Betik hata verir, `model/` klasörüne dosya yazılmaz ve yayın adımı çalışmaz.
+**AK-6 · Eşiği geçmeyen model yayınlanmaz**
+- Verilen: Eğitim verisinde ortalama ROC-AUC 0,70'in altında.
+- Ne zaman: `python train.py` çalışır.
+- O zaman: Betik hata koduyla durur ve `model/` klasörü değişmez.
 
 **AK-7 · Model kararı oyunu değiştirir**
-- Verilen: Oyuncunun `ipucu_gerekti` tahmini ≥ 0,50 olur.
-- Ne zaman: Bir sonraki karar ekranı açılır.
-- O zaman: Tutor, o kararla ilgili somut bir ipucu verir ve Deneyimliyim modunda sayaç görünmez. Tahmin 0,50'nin altındaysa bu değişiklikler olmaz.
+- Verilen: İki oyuncu da Deneyimliyim seviyesinde ve Karar 2 ekranında. Biri hızlı ve A seçerek gelmiş, diğeri tutoru açıp geri alarak ve B seçerek gelmiş.
+- Ne zaman: Karar 2 ekranı açılır.
+- O zaman: Birincide p < 0,50 olur ve sayaç çalışır. İkincide p ≥ 0,50 olur, "Yardım modu açık" görünür ve sayaç yoktur.
 
-**AK-8 · Tarayıcıdaki model Python ile aynı sonucu verir**
-- Verilen: 5 referans girdi (`tests/parite.json`) tarayıcıda ve Python'da çalıştırılır.
+**AK-8 · Tarayıcı ve Python aynı sonucu verir**
+- Verilen: `tests/parite.json` içindeki 5 referans girdi.
 - Ne zaman: Parite testi çalışır.
-- O zaman: Her girdi için olasılık farkı ≤ 1e-4 olur.
+- O zaman: Her girdide |Δ| < 1e-4 olur.
+
+**Model yüklenemezse** oyun v1 kurallarıyla devam eder.

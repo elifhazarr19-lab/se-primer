@@ -36,6 +36,7 @@ button b { display: block; }
 .iyi { color: var(--iyi); }
 .kotu { color: var(--kotu); }
 label.onay { display: flex; gap: 10px; align-items: flex-start; }
+label.onay b, label.onay small { display: block; }
 label.onay input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
 textarea { width: 100%; min-height: 120px; background: var(--zemin); color: var(--soluk); border: 1px solid var(--cizgi); border-radius: 8px; font: 11px/1.4 ui-monospace, Consolas, monospace; }
 .parite { font: 16px/1.6 ui-monospace, Consolas, monospace; }

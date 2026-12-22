@@ -5,6 +5,10 @@ const altyazi = (metin) => cy.document().then((d) => {
   const el = d.getElementById('altyazi') ?? d.body.appendChild(Object.assign(d.createElement('div'), { id: 'altyazi' }));
   el.style.cssText = 'position:fixed;bottom:0;left:0;right:0;padding:12px 14px;background:#38bdf8;color:#04121c;font:600 14px/1.4 system-ui;z-index:9;pointer-events:none';
   el.textContent = metin;
+  // Sürekli küçük hareket: ekran değişmezse kayıt kare yazmıyor.
+  el.getAnimations().forEach((x) => x.cancel());
+  el.animate([{ opacity: 1 }, { opacity: 0.9 }], { duration: 700, iterations: Infinity, direction: 'alternate' });
+  d.getElementById('uygulama').style.minHeight = 'calc(100vh - 66px)'; // altyazı oyunu örtmesin
 });
 const tikla = (metin, bekle = 900) => { cy.contains('button', metin).click(); cy.wait(bekle); };
 const gec = (metin) => {

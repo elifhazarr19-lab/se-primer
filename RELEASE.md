@@ -24,7 +24,7 @@
 | Belirti | Adım |
 |---|---|
 | Yeni model sürümü kötü | [web/model.js](web/model.js) içindeki `COMMIT` değerini önceki commit'e çevir, push et. Pages birkaç dakikada yayınlar. |
-| Önceki model sürümü yok (v2.0 ilk sürüm) | `kaynak` yerine modeli kapat: `?model=kapali` davranışını varsayılan yap. Oyun v1 kurallarına döner. |
+| Önceki model sürümü yok (v2.0 ilk sürüm) | [web/model.js](web/model.js) içinde `secim === 'kapali'` koşulunu `true` yap ve push et. Model hiç yüklenmez, oyun v1 kurallarına döner. Aynı davranış şimdi `?model=kapali` ile denenebilir. |
 | Hugging Face'e ulaşılamıyor | Adım gerekmez. Oyun model olmadan v1 kurallarıyla sürer (`cypress/e2e/model.cy.js` bunu test ediyor). |
 
 Hugging Face'teki eski commit'ler silinmez; geri dönüş adresi onlardır.
@@ -54,6 +54,7 @@ Oyunun canlı trafiği ve ölçüm sunucusu yok. Aşağıdaki planın yalnız il
 
 - Mitchell vd. (2019), *Model Cards for Model Reporting*: model kartındaki amaç, sınır ve "kullanılmaması gereken durumlar" bölümleri.
 - Breck vd. (2017), *The ML Test Score*: eğitimin tekrarlanabilirliği ve geri almanın sınanması.
+- Amershi vd. (2019), *Software Engineering for Machine Learning*: veri ve modelin kodla birlikte sürümlenmesi.
 - Shankar vd. (2022), *Operationalizing Machine Learning*: hız, doğrulama, sürümleme gerilimi.
 - Sommerville, *Software Engineering*, 10. baskı: Bl. 8 (V&V), Bl. 25 (konfigürasyon yönetimi).
-- Hugging Face Hub (`resolve/<revision>`), ONNX Runtime Web ve `skl2onnx` belgeleri.
+- Hugging Face Hub (`resolve/<revision>`), ONNX Runtime Web, `skl2onnx` ve Cypress belgeleri.

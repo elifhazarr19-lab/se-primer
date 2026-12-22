@@ -44,6 +44,8 @@ Model yedi girdiyi karar ekranı açılırken görür: seviye, sahne, önceki ek
 
 ## Test sonuçları
 
+22 Aralık 2026, yayındaki siteye karşı, model sabitlenen Hugging Face commit'inden:
+
 | Dosya | Ne kanıtlıyor | Sonuç |
 |---|---|---|
 | [parite.cy.js](cypress/e2e/parite.cy.js) | 5 referans girdide tarayıcı ve Python aynı; eksik girdide sayı uydurulmuyor | 6/6 |
@@ -72,3 +74,8 @@ Model yedi girdiyi karar ekranı açılırken görür: seviye, sahne, önceki ek
 - **Google AI Studio (Gemini):** v1 uygulaması ve Sokratik tutor. v2'nin senaryosu ve ekran akışı oradan geliyor.
 - **Düzeltilen çıktı 1:** Claude'un ilk eğitim kurulumunda veri sızıntısı vardı (ROC-AUC 0,83). Gruplu çapraz doğrulama ve yeni hedefle yeniden yapıldı.
 - **Düzeltilen çıktı 2:** İlk Cypress sürümü 8 yoldan yalnız 3'ünü deniyordu ve süre testi her durumda geçiyordu. İkisi de yeniden yazıldı.
+- Bu iki düzeltmeyi de Claude yaptı.
+
+## Kaynaklar
+
+Makaleler, ders kitabı ve araç belgeleri [RELEASE.md §6](RELEASE.md#6-kaynaklar) içinde.

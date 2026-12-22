@@ -233,4 +233,9 @@ Taban örnekten farkı: karar değiştirme, giriş kararsızlığı ve önceki e
 - Ne zaman: Parite testi çalışır.
 - O zaman: Her girdide |Δ| < 1e-4 olur.
 
+**AK-9 · Sunucu ve Python aynı sonucu verir (bonus)**
+- Verilen: Aynı 5 referans girdi ve dört bozuk istek (eksik özellik, aralık dışı sahne, fazladan alan, NaN).
+- Ne zaman: `tests/parite_sunucu.py` yayındaki sunucuya karşı çalışır.
+- O zaman: Referans girdilerde |Δ| < 1e-4 olur. Bozuk istekler olasılık değil 422 döner.
+
 **Model yüklenemezse** oyun v1 kurallarıyla devam eder.

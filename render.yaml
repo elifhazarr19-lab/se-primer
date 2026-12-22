@@ -1,0 +1,13 @@
+# Render.com ücretsiz katman: New → Blueprint → bu repo
+services:
+  - type: web
+    name: se-primer-tahmin
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r sunucu/requirements.txt
+    startCommand: uvicorn sunucu.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.0

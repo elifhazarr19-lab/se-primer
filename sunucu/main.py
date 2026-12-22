@@ -7,6 +7,7 @@ Gizlilik: istek gövdesi kaydedilmez. Oyun bu sunucuya veri göndermez; yalnız 
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 from urllib.request import urlopen
@@ -72,7 +73,8 @@ def gecersiz_girdi(_, hata):
 
 @app.get("/")
 def durum():
-    return {"durum": "hazır", "surum": config["version"], "commit": COMMIT, "deneme": "/docs"}
+    return {"durum": "hazır", "surum": config["version"], "commit": COMMIT,
+            "kod": os.environ.get("RENDER_GIT_COMMIT", "yerel"), "deneme": "/docs"}
 
 
 @app.post("/tahmin")

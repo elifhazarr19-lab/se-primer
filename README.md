@@ -9,6 +9,7 @@ YZM301 Yazılım Gerçekleme ve Test, Ödev 7. Geçen haftaki sürüm (v1): [AI 
 | **Oyna** | https://elifhazarr19-lab.github.io/se-primer/web/ |
 | **Veri toplama modu** | https://elifhazarr19-lab.github.io/se-primer/web/?veri=1 |
 | **Model** | https://huggingface.co/elifhazarr06/se-primer-takilma (sabit commit: [RELEASE.md](RELEASE.md)) |
+| **Sunucu (bonus)** | https://se-primer-tahmin.onrender.com/docs (FastAPI, Render ücretsiz katman; uyuyorsa ilk açılış bir dakikayı bulabilir) |
 | **Demo** | [test/demo_v2.mp4](test/demo_v2.mp4) |
 | **Belgeler** | [spec.md](spec.md) §8 · [veri sözlüğü](data/SOZLUK.md) · [model kartı](model/README.md) · [sınav tasarımı](SINAV_TASARIMI.md) |
 
@@ -26,6 +27,7 @@ npm install
 |---|---|
 | `python train.py` | Ölçer, eşiği geçerse `model/` yazar, geçmezse hata koduyla durur |
 | `python tests/parite.py --kontrol` | Python kahini referans olasılıkları yeniden hesaplar |
+| `python tests/parite_sunucu.py https://se-primer-tahmin.onrender.com` | Sunucu tüketicisi ile Python kahinini karşılaştırır |
 | `npm test` | Cypress: parite, model davranışı ve v1 regresyonu (yayındaki siteye karşı) |
 | `python -m http.server 8123` | Yerel sürüm: `http://localhost:8123/web/`. Test için `BASE_URL` değişkenine bu adresi verin |
 
@@ -51,6 +53,7 @@ Model yedi girdiyi karar ekranı açılırken görür: seviye, sahne, önceki ek
 | [parite.cy.js](cypress/e2e/parite.cy.js) | 5 referans girdide tarayıcı ve Python aynı; eksik girdide sayı uydurulmuyor | 6/6 |
 | [model.cy.js](cypress/e2e/model.cy.js) | Aynı sahnede iki oyuncu iki farklı karar alıyor; model yüklenemezse oyun sürüyor; veri modu doğru satır yazıyor | 4/4 |
 | [primer.cy.js](cypress/e2e/primer.cy.js) | Geçen haftanın 9 testi, dosya değişmeden: 8 karar yolu ve süre dolması | 9/9 |
+| [parite_sunucu.py](tests/parite_sunucu.py) | Render'daki sunucu ve Python 5 referans girdide aynı (en büyük fark 4,8e-09); 4 bozuk istek 422 ile reddediliyor | 9/9 |
 
 ## Sentetik veri
 
@@ -64,13 +67,14 @@ Model yedi girdiyi karar ekranı açılırken görür: seviye, sahne, önceki ek
 
 ## Bilinen sınırlar
 
-- Gerçek oturum sayısı ve gerçek veri üzerindeki başarı [model kartında](model/README.md). Sentetik sonuç, gerçek oyuncularda da çalışacağının kanıtı değildir.
+- **Gerçek oturum toplanamadı (0/15).** Toplama modu ve ekleme betiği hazır. Eldeki bütün sayılar sentetik veriden ([model kartı](model/README.md)). Sentetik sonuç, gerçek oyuncularda da çalışacağının kanıtı değildir.
 - Bu sürümdeki tutor hazır sorularla çalışır. Serbest yazılan soruya cevap veren Gemini tutoru v1'de.
-- Mobil uygulama ve kendi sunucumuzda çalışan tüketici (bonus) yapılmadı.
+- Oyun tahmini tarayıcıda yapar, sunucuya veri göndermez. Sunucu ikinci bir tüketici olarak parite için var; neden böyle olduğu [RELEASE.md §5](RELEASE.md#5-nerede-çalışmalı-ödünleşim) içinde.
+- Mobil uygulama yapılmadı.
 
 ## Yapay zekâ araçları
 
-- **Claude Code:** v2'nin kodunu (`train.py`, `scripts/`, `tests/`, `web/`, Cypress testleri) ve belgelerin metnini yazdı. Hedefi, tek repo kararını ve tarayıcıda çıkarımı ben onayladım.
+- **Claude Code:** v2'nin kodunu (`train.py`, `scripts/`, `tests/`, `web/`, `sunucu/`, Cypress testleri) ve belgelerin metnini yazdı. Hedefi, tek repo kararını ve tarayıcıda çıkarımı ben onayladım.
 - **Google AI Studio (Gemini):** v1 uygulaması ve Sokratik tutor. v2'nin senaryosu ve ekran akışı oradan geliyor.
 - **Düzeltilen çıktı 1:** Claude'un ilk eğitim kurulumunda veri sızıntısı vardı (ROC-AUC 0,83). Gruplu çapraz doğrulama ve yeni hedefle yeniden yapıldı.
 - **Düzeltilen çıktı 2:** İlk Cypress sürümü 8 yoldan yalnız 3'ünü deniyordu ve süre testi her durumda geçiyordu. İkisi de yeniden yazıldı.

@@ -31,11 +31,11 @@ Hugging Face'teki eski commit'ler silinmez; geri dönüş adresi onlardır.
 
 ## 4. Güvenle devreye alma
 
-Oyunun canlı trafiği ve ölçüm sunucusu yok. Aşağıdaki planın yalnız ilk adımı kodda var.
+Oyunun canlı trafiği ve kullanım ölçümü yok. Aşağıdaki planın yalnız ilk adımı kodda var.
 
 | Adım | Bu oyunda nasıl | Geçme koşulu | Durum |
 |---|---|---|---|
-| **Gölge** | Veri Toplama Modu'nda (`?veri=1`) model çalışır ama ekrana ve sayaca dokunmaz. Gelen etiketlerle p çevrimdışı karşılaştırılır. | Gerçek satırlarda ROC-AUC ≥ 0,70 | Mod hazır, gerçek veri bekliyor |
+| **Gölge** | Veri Toplama Modu'nda (`?veri=1`) model çalışır ama ekrana ve sayaca dokunmaz. Gelen etiketlerle p çevrimdışı karşılaştırılır. | Gerçek satırlarda ROC-AUC ≥ 0,70 | Mod hazır, gerçek veri toplanmadı |
 | **Kanarya %5** | Oturum kimliğinin ilk iki hanesi `0d`'den küçükse (13/256) yeni commit kullanılır | Süre dolma oranı eski sürümden kötü değil | Plan |
 | **%25 → %50 → %100** | Aynı kural `40`, `80`, `ff` sınırlarıyla genişler | Her adımda aynı ölçüt; bozulursa §3 | Plan |
 
@@ -48,7 +48,9 @@ Oyunun canlı trafiği ve ölçüm sunucusu yok. Aşağıdaki planın yalnız il
 | Model gizli kalır mı? | Hayır, dosya herkese açık | Hayır, paketten çıkarılabilir | Dosya gizli kalır, ama yeterli istekle davranışı taklit edilebilir (7 girdili lojistik regresyonda birkaç istek yeter) |
 | **Feragat** | Modelin gizliliği | Güncelleme hızı (mağaza/APK) | Gizlilik ve çevrimdışı çalışma |
 
-**Karar:** Davranış verisinin cihazdan çıkmaması, modeli saklamaktan daha değerli. Modelde saklanacak bir şey yok: kişisel veri içermiyor ve katsayıları model kartında zaten açık.
+**Denendi:** Aynı model Render'da FastAPI ile de çalışıyor ([sunucu/main.py](sunucu/main.py)). Beş referans girdide Python ile farkı 5e-09'un altında. Sürümü oyunla aynı `COMMIT` satırından okur. Sommerville'in servis yaklaşımının (Bl. 18) bedeli burada görünüyor: sonuç aynı, ama her tahmin ağ turu istiyor ve davranış verisi cihazdan çıkıyor.
+
+**Karar:** Oyun tarayıcıda tahmin eder. Davranış verisinin cihazdan çıkmaması, modeli saklamaktan daha değerli. Modelde saklanacak bir şey yok: kişisel veri içermiyor ve katsayıları model kartında zaten açık.
 
 ## 6. Kaynaklar
 
@@ -56,5 +58,5 @@ Oyunun canlı trafiği ve ölçüm sunucusu yok. Aşağıdaki planın yalnız il
 - Breck vd. (2017), *The ML Test Score*: eğitimin tekrarlanabilirliği ve geri almanın sınanması.
 - Amershi vd. (2019), *Software Engineering for Machine Learning*: veri ve modelin kodla birlikte sürümlenmesi.
 - Shankar vd. (2022), *Operationalizing Machine Learning*: hız, doğrulama, sürümleme gerilimi.
-- Sommerville, *Software Engineering*, 10. baskı: Bl. 8 (V&V), Bl. 25 (konfigürasyon yönetimi).
+- Sommerville, *Software Engineering*, 10. baskı: Bl. 8 (V&V), Bl. 18 (servis odaklı mimari), Bl. 25 (konfigürasyon yönetimi).
 - Hugging Face Hub (`resolve/<revision>`), ONNX Runtime Web, `skl2onnx` ve Cypress belgeleri.

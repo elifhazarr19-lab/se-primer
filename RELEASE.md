@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Model reposu | https://huggingface.co/elifhazarr06/se-primer-takilma |
-| Sabitlenen commit | `COMMIT_BEKLIYOR` |
-| Tüketicinin kullandığı adres | `https://huggingface.co/elifhazarr06/se-primer-takilma/resolve/COMMIT_BEKLIYOR/model.onnx` |
+| Sabitlenen commit | `d09f872956d25de70fb3d8ed0157369fcebd0c67` |
+| Tüketicinin kullandığı adres | `https://huggingface.co/elifhazarr06/se-primer-takilma/resolve/d09f872956d25de70fb3d8ed0157369fcebd0c67/model.onnx` |
 | Eval kapısı | ROC-AUC 0,7085 (eşik 0,70), dengeli doğruluk 0,6572 (eşik 0,50) |
 | Eğitim verisi | 600 sentetik oturum, **0 gerçek oturum** |
 

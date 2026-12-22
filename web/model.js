@@ -2,7 +2,7 @@
 // Sürüm değiştirme ve geri alma yalnız bu dosyadaki COMMIT satırından yapılır (RELEASE.md §3).
 
 const REPO = 'elifhazarr06/se-primer-takilma';
-const COMMIT = '';
+const COMMIT = 'd09f872956d25de70fb3d8ed0157369fcebd0c67'; // v2.0
 const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
 
 // ?model=kapali → modelsiz (v1) davranış · ?model=yerel → repodaki kopya

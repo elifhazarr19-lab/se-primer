@@ -25,6 +25,7 @@
 |---|---|
 | Yeni model sürümü kötü | [web/model.js](web/model.js) içindeki `COMMIT` değerini önceki commit'e çevir, push et. Pages birkaç dakikada yayınlar. |
 | Önceki model sürümü yok (v2.0 ilk sürüm) | [web/model.js](web/model.js) içinde `secim === 'kapali'` koşulunu `true` yap ve push et. Model hiç yüklenmez, oyun v1 kurallarına döner. Aynı davranış şimdi `?model=kapali` ile denenebilir. |
+| Render sunucusu da geri dönmeli | Sunucu aynı `COMMIT` satırını okur ama push'u kendiliğinden almaz. Push'tan sonra Render panelinde *Manual Deploy → Deploy latest commit* seçilir. Kök adres (`/`) çalışan model ve kod commit'ini gösterir. |
 | Hugging Face'e ulaşılamıyor | Adım gerekmez. Oyun model olmadan v1 kurallarıyla sürer (`cypress/e2e/model.cy.js` bunu test ediyor). |
 
 Hugging Face'teki eski commit'ler silinmez; geri dönüş adresi onlardır.
